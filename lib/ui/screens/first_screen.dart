@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/palindrome.dart';
 import '../../providers/user_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import 'second_screen.dart';
 
@@ -20,9 +21,6 @@ class _FirstScreenState extends State<FirstScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _palindromeController = TextEditingController();
 
-  String? _nameError;
-  String? _palindromeError;
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -35,16 +33,14 @@ class _FirstScreenState extends State<FirstScreen> {
     final sentence = _palindromeController.text.trim();
 
     if (sentence.isEmpty) {
-      setState(() {
-        _palindromeError = 'Please enter a sentence to check';
-      });
+      showMinimalSnackBar(
+        context,
+        message: 'Please enter text in Palindrome to check',
+      );
       return;
     }
 
-    setState(() {
-      _palindromeError = null;
-    });
-
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final resultMessage =
         isPalindrome(sentence) ? 'isPalindrome' : 'not palindrome';
 
@@ -95,16 +91,14 @@ class _FirstScreenState extends State<FirstScreen> {
     final name = _nameController.text.trim();
 
     if (name.isEmpty) {
-      setState(() {
-        _nameError = 'Please enter your name';
-      });
+      showMinimalSnackBar(
+        context,
+        message: 'Please enter your name',
+      );
       return;
     }
 
-    setState(() {
-      _nameError = null;
-    });
-
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     context.read<UserProvider>().setUserName(name);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -150,26 +144,14 @@ class _FirstScreenState extends State<FirstScreen> {
                           _StyledTextField(
                             controller: _nameController,
                             hintText: 'Name',
-                            errorText: _nameError,
                             textInputAction: TextInputAction.next,
-                            onChanged: (_) {
-                              if (_nameError != null) {
-                                setState(() => _nameError = null);
-                              }
-                            },
                           ),
                           const SizedBox(height: 15),
                           _StyledTextField(
                             controller: _palindromeController,
                             hintText: 'Palindrome',
-                            errorText: _palindromeError,
                             textInputAction: TextInputAction.done,
                             onSubmitted: (_) => _onCheckPressed(),
-                            onChanged: (_) {
-                              if (_palindromeError != null) {
-                                setState(() => _palindromeError = null);
-                              }
-                            },
                           ),
                           const SizedBox(height: 45),
                           PrimaryButton(
@@ -200,83 +182,53 @@ class _StyledTextField extends StatelessWidget {
     required this.controller,
     required this.hintText,
     required this.textInputAction,
-    required this.onChanged,
-    this.errorText,
     this.onSubmitted,
   });
 
   final TextEditingController controller;
   final String hintText;
   final TextInputAction textInputAction;
-  final ValueChanged<String> onChanged;
-  final String? errorText;
   final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
-    final hasError = errorText != null;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: controller,
-          textInputAction: textInputAction,
-          onChanged: onChanged,
-          onSubmitted: onSubmitted,
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            height: 24 / 16,
-            color: AppColors.textDark,
-          ),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              height: 24 / 16,
-              color: AppColors.placeholder,
-            ),
-            filled: true,
-            fillColor: AppColors.white,
-            isDense: true,
-            contentPadding: const EdgeInsets.fromLTRB(20, 10, 16, 10),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: hasError ? AppColors.error : AppColors.border,
-                width: hasError ? 1.2 : 0.5,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: hasError ? AppColors.error : AppColors.primary,
-                width: 1.2,
-              ),
-            ),
+    return TextField(
+      controller: controller,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
+      style: GoogleFonts.poppins(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        height: 24 / 16,
+        color: AppColors.textDark,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: GoogleFonts.poppins(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          height: 24 / 16,
+          color: AppColors.placeholder,
+        ),
+        filled: true,
+        fillColor: AppColors.white,
+        isDense: true,
+        contentPadding: const EdgeInsets.fromLTRB(20, 10, 16, 10),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.border,
+            width: 0.5,
           ),
         ),
-        if (hasError) ...[
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              errorText!,
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.error,
-              ),
-            ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.primary,
+            width: 1.2,
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 }

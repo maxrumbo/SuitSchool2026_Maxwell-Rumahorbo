@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../data/models/user_model.dart';
 import '../../providers/user_provider.dart';
 import '../widgets/app_header.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 
 class ThirdScreen extends StatefulWidget {
@@ -47,14 +48,7 @@ class _ThirdScreenState extends State<ThirdScreen> {
   Future<void> _onRefresh() async {
     final error = await context.read<UserProvider>().refreshUsers();
     if (error != null && mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(error),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      showMinimalSnackBar(context, message: error);
     }
   }
 
