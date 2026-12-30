@@ -2,6 +2,12 @@
 
 A 3-screen Flutter mobile application built with **Provider** state management and integrated with the **ReqRes** (`https://reqres.in/api/users`) REST API for the **Suitmedia Mobile Developer Intern Test (SuitSchool 2026)**.
 
+## Screenshots
+
+| First Screen | Second Screen | Third Screen |
+| :---: | :---: | :---: |
+| ![First Screen](docs/screenshots/first_screen.png) | ![Second Screen](docs/screenshots/second_screen.png) | ![Third Screen](docs/screenshots/third_screen.png) |
+
 ## Features
 
 1. **First Screen**
@@ -53,7 +59,7 @@ A 3-screen Flutter mobile application built with **Provider** state management a
    ```
    *(Replace `--debug` with `--release` for a release build.)*
 
-4. **Run static analysis & unit tests:**
+4. **Run static analysis, unit tests, and widget tests:**
    ```bash
    flutter analyze
    flutter test
@@ -85,15 +91,18 @@ lib/
 └── ui/
     ├── widgets/
     │   ├── app_header.dart         # Consistent AppBar with back action and divider
+    │   ├── app_snackbar.dart       # Minimalist solid SnackBar with close button
     │   └── primary_button.dart     # Reusable primary action button
     └── screens/
         ├── first_screen.dart
         ├── second_screen.dart
         └── third_screen.dart
 test/
-└── unit/
-    ├── palindrome_test.dart
-    ├── user_api_service_test.dart
-    ├── user_model_test.dart
-    └── user_provider_test.dart
+├── unit/
+│   ├── palindrome_test.dart
+│   ├── user_api_service_test.dart
+│   ├── user_model_test.dart
+│   └── user_provider_test.dart
+└── widget/
+    └── app_flow_test.dart          # End-to-end 3-screen widget tests
 ```
